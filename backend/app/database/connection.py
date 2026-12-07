@@ -15,3 +15,12 @@ SessionLocal =sessionmaker(
 )
 
 Base= declarative_base()
+
+# create databse dependency
+
+def get_db():
+    db=SessionLocal()
+    try:
+        yield db  #provides that session to our API endpoint.
+    finally:
+        db.close()
