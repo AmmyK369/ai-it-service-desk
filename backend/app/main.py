@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 import uuid
+from backend.app.agents.triage import triage_ticket
 
 from backend.app.schemas.ticket import TicketCreate, TicketResponse, TicketStatusUpdate
 from backend.app.database.connection import engine, Base, get_db
@@ -22,16 +23,26 @@ def create_ticket(ticket:TicketCreate, db: Session = Depends(get_db)):
         description= ticket.description
     )
     
+    try:
+        triage_result = triage_ticket(ticket.description)
+        
+        new_ticket.category = triage_result["category"]
+        new_ticket.priority = triage_result["priority"]
+        new_ticket.assigned_team = triage_result["assigned_team"]
+        new_ticket.reasoning = triage_result["reasoning"]
+        
+    except Exception:
+        new_ticket.category = "Other"
+        new_ticket.priority = "Medium"
+        new_ticket.assigned_team = "IT Support Team"
+        new_ticket.reasoning = (
+            "AI triage unavailable. Manual review required."
+        )
     db.add(new_ticket)
     db.commit()
     db.refresh(new_ticket)  #Retrieves database-generated values, such as its ID
     
-    return {
-        "ticket_id": new_ticket.id,
-        "employee_name": new_ticket.employee_name,
-        "description": new_ticket.description,
-        "status": new_ticket.status
-    }
+    return new_ticket
 
 @app.get("/tickets",response_model=list[TicketResponse])
 def get_tickets(db: Session = Depends(get_db)):

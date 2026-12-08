@@ -9,3 +9,8 @@ class Ticket(Base):
     description=Column(Text,nullable=False)
     status=Column(String(20),default="Open")
     
+    category = Column(String(30), nullable=True)
+    priority = Column(String(20), nullable=True)
+    assigned_team = Column(String(50), nullable=True)
+    reasoning = Column(Text, nullable=True)
+    

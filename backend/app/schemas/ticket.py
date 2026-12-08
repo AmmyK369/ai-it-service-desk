@@ -10,6 +10,10 @@ class TicketResponse(BaseModel):
     employee_name:str
     description:str
     status:str
+    category: str | None = None
+    priority: str | None = None
+    assigned_team: str | None = None
+    reasoning: str | None = None
     
     model_config=ConfigDict(from_attributes=True)
     
